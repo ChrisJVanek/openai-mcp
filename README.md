@@ -20,6 +20,32 @@ moderation, and model listing.
 
 Generated images/audio are written to `./outputs/` (override with `OPENAI_OUTPUT_DIR`).
 
+## Image inputs (`analyze_image`)
+
+`analyze_image` takes a public image URL, a `data:` URL, or a **local file path**.
+Local files are read and sent inline as a base64 `data:` URL (so they only leave your
+machine inside the request to OpenAI).
+
+**Supported formats:** PNG (`.png`), JPEG (`.jpg` / `.jpeg`), WEBP (`.webp`), and
+non-animated GIF (`.gif`).
+
+**Size / dimension limits:**
+
+| Limit | Value |
+| --- | --- |
+| Total request payload | **512 MB** (OpenAI cap; an inline base64 `data:` URL is ~1.33× the file's byte size) |
+| Images per request | 1500 (this tool sends one) |
+| Per-image file size | Not separately documented by OpenAI |
+| Effective resolution — default model `gpt-5.5` | Longest side downscaled to **6,000 px** (≤10,000 patches); larger images are resized server-side |
+| Effective resolution — GPT-4o-family models | Scaled to fit **2048×2048**, then shortest side to **768 px** |
+| `detail: "low"` | Image is processed at **512×512** regardless of input size |
+
+**Verified locally:** inputs up to **16,384 × 16,384 px** and files up to **~110 MB**
+were all accepted (OpenAI downscales them server-side). There's no quality benefit to
+sending images larger than ~6,000 px on the long edge for the default model — downscale
+first to keep requests fast and avoid the occasional transient `520` on very large
+uploads. Use `detail: "low"` for quick, cheap passes and `detail: "high"` for fine text/detail.
+
 ## Setup
 
 ```bash
